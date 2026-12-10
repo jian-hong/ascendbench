@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import subprocess
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -83,13 +85,27 @@ def test_cli_prompts_and_error_exit_codes(tmp_path: Path) -> None:
     assert main(["run", str(tmp_path / "does-not-exist.yaml")]) == 2
 
 
+def test_python_module_version_entrypoint() -> None:
+    completed = subprocess.run(
+        [sys.executable, "-m", "ascendbench", "--version"],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert completed.returncode == 0
+    assert "0.1.0" in completed.stdout
+
+
 def test_docs_and_configs_contain_no_em_dashes() -> None:
     doc_candidates = [
         REPO_ROOT / "README.md",
         REPO_ROOT / "CONTRIBUTING.md",
         REPO_ROOT / "ROADMAP.md",
-        *sorted((REPO_ROOT / "configs").glob("*.yaml")),
-        *sorted((REPO_ROOT / "examples").rglob("*.md")),
+        REPO_ROOT / "CHANGELOG.md",
+        REPO_ROOT / "CODE_OF_CONDUCT.md",
+        REPO_ROOT / "SECURITY.md",
+        *sorted((REPO_ROOT / "configs").rglob("*.yaml")),
+        *sorted((REPO_ROOT / "docs").rglob("*.md")),
     ]
     checked = 0
     for path in doc_candidates:
@@ -122,4 +138,3 @@ def test_roadmap_backlog_script_has_all_15_enhancement_items() -> None:
         assert item.labels == ("enhancement",)
         assert "\u2014" not in item.title and "\u2014" not in item.body
     assert mod.main(["--dry-run"]) == 0
-

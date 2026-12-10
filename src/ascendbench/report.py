@@ -59,6 +59,7 @@ def render_markdown_report(
     device_name: str,
     started_at_utc: str,
     plot_filename: str = "throughput_vs_batch.png",
+    prompt_suite_sha256: str | None = None,
 ) -> str:
     """Build a complete GitHub-Flavored Markdown report for a benchmark run."""
     overall_rows = [r for r in summary_rows if r.category == "all"]
@@ -105,13 +106,19 @@ def render_markdown_report(
         f"- **Max new tokens:** `{config.max_tokens}`",
         f"- **Categories:** `{list(config.categories)}`",
         f"- **Warmup / Timed repeats:** `{config.warmup_iters}` / `{config.repeat}`",
-        "",
-        "## Summary by Batch Size",
-        "",
-        overall_table,
-        "",
-        f"![Throughput vs Batch Size]({plot_filename})",
     ]
+    if prompt_suite_sha256:
+        sections.append(f"- **Prompt suite SHA-256:** `{prompt_suite_sha256}`")
+    sections.extend(
+        [
+            "",
+            "## Summary by Batch Size",
+            "",
+            overall_table,
+            "",
+            f"![Throughput vs Batch Size]({plot_filename})",
+        ]
+    )
 
     if category_rows:
         cat_table = _format_markdown_table(
@@ -148,6 +155,11 @@ def render_comparison_markdown(series_map: Mapping[str, pd.DataFrame]) -> str:
         sub = df[df["category"] == "all"].sort_values("batch_size") if "category" in df else df
         for _, row in sub.iterrows():
             mem_val = row.get("peak_memory_mb")
+            mem_parsed: float | None
+            if mem_val is None or pd.isna(mem_val):
+                mem_parsed = None
+            else:
+                mem_parsed = float(mem_val)
             table_rows.append(
                 (
                     label,
@@ -156,7 +168,7 @@ def render_comparison_markdown(series_map: Mapping[str, pd.DataFrame]) -> str:
                     f"{float(row['ttft_p50_ms']):.2f}",
                     f"{float(row['latency_p50_ms']):.2f}",
                     f"{float(row['latency_p95_ms']):.2f}",
-                    _fmt_mem(None if pd.isna(mem_val) else float(mem_val)),
+                    _fmt_mem(mem_parsed),
                 )
             )
 

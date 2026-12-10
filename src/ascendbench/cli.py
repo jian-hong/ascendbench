@@ -9,10 +9,12 @@ from pathlib import Path
 
 import pandas as pd
 
-from ascendbench import __version__
+from ascendbench._version import __version__
+from ascendbench.accuracy import AccuracyError, compare_completions, load_completions
 from ascendbench.backends import BackendUnavailableError
 from ascendbench.backends.cpu_stub import estimate_tokens
 from ascendbench.config import VALID_BACKENDS, ConfigError, load_config
+from ascendbench.manifest import RunManifest, compare_manifests
 from ascendbench.plots import plot_backend_comparison
 from ascendbench.prompts import get_prompt_suite
 from ascendbench.report import render_comparison_markdown
@@ -60,6 +62,11 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Override batch sizes as comma-separated ints (e.g. '1,2,4,8').",
     )
     run_p.add_argument("--max-tokens", type=int, help="Override max_tokens per request.")
+    run_p.add_argument(
+        "--save-outputs",
+        action="store_true",
+        help="Write completions.jsonl for later greedy-decode agreement checks.",
+    )
 
     cmp_p = subparsers.add_parser(
         "compare",
@@ -82,6 +89,13 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     cmp_p.add_argument("--title", help="Optional custom plot title.")
 
+    acc_p = subparsers.add_parser(
+        "check-accuracy",
+        help="Compare greedy-decode completions.jsonl dumps from two runs.",
+    )
+    acc_p.add_argument("left", help="Path to the first completions.jsonl file.")
+    acc_p.add_argument("right", help="Path to the second completions.jsonl file.")
+
     pr_p = subparsers.add_parser("prompts", help="Inspect the built-in public prompt suite.")
     pr_p.add_argument(
         "--categories",
@@ -100,7 +114,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
         max_tokens=args.max_tokens,
         output_dir=args.output_dir,
     )
-    artifacts = run_benchmark(cfg)
+    artifacts = run_benchmark(cfg, save_outputs=bool(args.save_outputs))
 
     print(f"Model:   {cfg.model_id}")
     print(f"Backend: {cfg.backend} ({artifacts.device_name})")
@@ -123,6 +137,9 @@ def _cmd_run(args: argparse.Namespace) -> int:
     print(f"Summary CSV:     {artifacts.summary_csv_path}")
     print(f"Raw samples CSV: {artifacts.raw_csv_path}")
     print(f"Throughput plot: {artifacts.plot_path}")
+    print(f"Run manifest:    {artifacts.manifest_path}")
+    if artifacts.outputs_jsonl_path is not None:
+        print(f"Completions:     {artifacts.outputs_jsonl_path}")
     return 0
 
 
@@ -146,6 +163,17 @@ def _cmd_compare(args: argparse.Namespace) -> int:
     for label, path in zip(labels, csv_paths, strict=True):
         series_map[label] = pd.read_csv(path)
 
+    left_manifest = csv_paths[0].with_name("run_manifest.json")
+    for extra in csv_paths[1:]:
+        extra_manifest = extra.with_name("run_manifest.json")
+        if left_manifest.is_file() and extra_manifest.is_file():
+            notes = compare_manifests(
+                RunManifest.load(left_manifest),
+                RunManifest.load(extra_manifest),
+            )
+            for note in notes:
+                print(f"Compare warning: {note}", file=sys.stderr)
+
     plot_path = plot_backend_comparison(series_map, args.output, title=args.title)
     print(f"Comparison plot: {plot_path}")
 
@@ -157,19 +185,30 @@ def _cmd_compare(args: argparse.Namespace) -> int:
     return 0
 
 
-def _cmd_prompts(args: argparse.Namespace) -> int:
-    cats = (
-        [c.strip() for c in args.categories.split(",") if c.strip()]
-        if args.categories
-        else None
+def _cmd_check_accuracy(args: argparse.Namespace) -> int:
+    left_path = Path(args.left)
+    right_path = Path(args.right)
+    report = compare_completions(
+        load_completions(left_path),
+        load_completions(right_path),
+        left_path=str(left_path),
+        right_path=str(right_path),
     )
+    print(f"Paired prompts:        {report.paired_prompts}")
+    print(f"Exact match rate:      {report.exact_match_rate:.4f}")
+    print(f"Mean prefix chars:     {report.mean_prefix_match_chars:.2f}")
+    print(f"Mean sequence ratio:   {report.mean_sequence_ratio:.4f}")
+    return 0
+
+
+def _cmd_prompts(args: argparse.Namespace) -> int:
+    cats = [c.strip() for c in args.categories.split(",") if c.strip()] if args.categories else None
     cases = get_prompt_suite(categories=cats)
     print(f"{'ID':<10} {'Category':<14} {'Lang':<6} {'~Tokens':>8}")
     print("-" * 42)
     for case in cases:
         print(
-            f"{case.id:<10} {case.category:<14} {case.language:<6} "
-            f"{estimate_tokens(case.text):>8}"
+            f"{case.id:<10} {case.category:<14} {case.language:<6} {estimate_tokens(case.text):>8}"
         )
     return 0
 
@@ -184,9 +223,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             return _cmd_compare(args)
         if args.command == "prompts":
             return _cmd_prompts(args)
+        if args.command == "check-accuracy":
+            return _cmd_check_accuracy(args)
         parser.error(f"Unknown command: {args.command}")
     except ConfigError as exc:
         print(f"Configuration error: {exc}", file=sys.stderr)
+        return 2
+    except AccuracyError as exc:
+        print(f"Accuracy check error: {exc}", file=sys.stderr)
         return 2
     except BackendUnavailableError as exc:
         print(f"Backend unavailable: {exc}", file=sys.stderr)

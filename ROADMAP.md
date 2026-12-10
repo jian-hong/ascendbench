@@ -2,6 +2,17 @@
 
 This roadmap tracks planned post-MVP improvements for `ascendbench`. All items rely strictly on public documentation, open-source runtimes, and public Hugging Face models.
 
+Open issues live under [`enhancement`](https://github.com/jian-hong/ascendbench/issues?q=is%3Aissue+is%3Aopen+label%3Aenhancement).
+Please also tag small isolated tasks with [`good first issue`](https://github.com/jian-hong/ascendbench/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+and [`help wanted`](https://github.com/jian-hong/ascendbench/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22).
+
+Shipped in 0.1.0 (still listed as follow-up polish on the original issues):
+
+- Prompt suite SHA-256 lockfile (`run_manifest.json`) -- [#8](https://github.com/jian-hong/ascendbench/issues/8)
+- Model zoo YAML under `configs/zoo/` -- [#11](https://github.com/jian-hong/ascendbench/issues/11)
+- Greedy-decode `check-accuracy` CLI -- [#12](https://github.com/jian-hong/ascendbench/issues/12)
+- Hardware bug / feature issue templates -- [#14](https://github.com/jian-hong/ascendbench/issues/14)
+
 ## Workloads and Engine Modes
 
 1. **MindSpeed training-side smoke (optional, skip if unavailable):** Add an optional smoke check for public MindSpeed training environments that cleanly skips when unavailable.

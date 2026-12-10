@@ -1,0 +1,38 @@
+name: Feature request
+description: Propose a public, hardware-agnostic improvement
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        New features must stay on public documentation and public model weights.
+        Mark `good first issue` in comments if the change is small and isolated.
+  - type: input
+    id: title-check
+    attributes:
+      label: Short summary
+      placeholder: Add AWQ config field gated on backend support
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is hard or impossible with the current CLI or backends?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+    validations:
+      required: true
+  - type: dropdown
+    id: first-issue
+    attributes:
+      label: Is this a good first issue?
+      options:
+        - "Yes, small and isolated"
+        - "No, needs hardware or design work"
+    validations:
+      required: true

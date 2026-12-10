@@ -1,0 +1,16 @@
+# Public Hugging Face model: TinyLlama/TinyLlama-1.1B-Chat-v1.0
+model_id: TinyLlama/TinyLlama-1.1B-Chat-v1.0
+backend: cpu-stub
+batch: [1, 2, 4]
+max_tokens: 64
+dtype: float16
+categories:
+  - short
+  - long
+  - code
+  - multilingual
+warmup_iters: 1
+repeat: 2
+temperature: 0.0
+seed: 42
+output_dir: outputs/zoo-tinyllama-1.1b

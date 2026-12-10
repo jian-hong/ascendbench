@@ -20,12 +20,14 @@ python -m pip install --upgrade pip
 pip install -e ".[dev]"
 ```
 
-Run the linter, test suite, and offline CLI smoke run before opening a pull request:
+Run the linter, type checker, test suite, and offline CLI smoke run before opening a pull request:
 
 ```bash
-ruff check src tests
-pytest -v
-ascendbench run configs/qwen-tiny.yaml -o /tmp/ascendbench-check
+ruff check src tests scripts
+ruff format --check src tests scripts
+mypy src/ascendbench
+pytest -v --cov=ascendbench --cov-fail-under=80
+python scripts/smoke_readme_quickstart.py
 ```
 
 ## Project Layout
@@ -47,3 +49,18 @@ ascendbench run configs/qwen-tiny.yaml -o /tmp/ascendbench-check
 2. Lazy-import optional hardware packages inside `__init__` or helper methods, and raise `BackendUnavailableError` with a clear `Cause` and `Fix` message when the runtime or device is absent.
 3. Register the backend name in `VALID_BACKENDS` (`config.py`) and `create_backend` (`backends/__init__.py`).
 4. Add mock-runtime unit tests in `tests/test_backends.py` so Ubuntu CI verifies token counting, timing extraction, and peak memory reporting without physical accelerators.
+
+### Contract tests a new backend must pass
+
+- `generate_batch` rejects an empty prompt list and `max_tokens < 1`.
+- Returned `GenerationItem` counts are `>= 1` and `ttft_ms <= latency_ms`.
+- Missing hardware raises `BackendUnavailableError` whose message includes `Cause:` and `Fix:`.
+- CI stays green without importing `torch` or `vllm` at module import time (lazy import inside constructors).
+
+Look for issues labeled [`good first issue`](https://github.com/jian-hong/ascendbench/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+and [`help wanted`](https://github.com/jian-hong/ascendbench/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22).
+
+## Author
+
+Maintainer: Jian Hong (Gerald) Oo. Commit with name `Jian Hong` and
+`112492415+jian-hong@users.noreply.github.com`.

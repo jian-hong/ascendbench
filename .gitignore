@@ -23,6 +23,7 @@ htmlcov/
 
 # Runtime benchmark outputs
 outputs/
+benchmarks/results/cpu_stub_workdir/
 
 # OS and editor files
 .DS_Store

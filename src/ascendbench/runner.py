@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
 from ascendbench.backends import InferenceBackend, create_backend
 from ascendbench.config import BenchmarkConfig
+from ascendbench.manifest import build_run_manifest
 from ascendbench.metrics import SampleRecord, SummaryRow, aggregate_records
 from ascendbench.plots import plot_throughput_vs_batch
 from ascendbench.prompts import PromptCase, build_batch, get_prompt_suite
@@ -27,12 +29,15 @@ class BenchmarkArtifacts:
     summary_csv_path: Path
     markdown_path: Path
     plot_path: Path
+    manifest_path: Path
+    outputs_jsonl_path: Path | None
 
 
 def run_benchmark(
     config: BenchmarkConfig,
     *,
     backend: InferenceBackend | None = None,
+    save_outputs: bool = False,
 ) -> BenchmarkArtifacts:
     """Execute configured prompt suite across all batch sizes and write reports."""
     prompts = get_prompt_suite(config.categories, config.prompts_file)
@@ -47,6 +52,7 @@ def run_benchmark(
     started_at_utc = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     records: list[SampleRecord] = []
+    completion_rows: list[dict[str, object]] = []
     batch_call_id = 0
 
     try:
@@ -89,6 +95,17 @@ def run_benchmark(
                                 peak_memory_mb=exec_result.peak_memory_mb,
                             )
                         )
+                        if save_outputs:
+                            completion_rows.append(
+                                {
+                                    "prompt_id": case.id,
+                                    "category": category,
+                                    "iteration": rep_idx,
+                                    "batch_size": batch_size,
+                                    "output_text": item.output_text,
+                                    "output_tokens": item.output_tokens,
+                                }
+                            )
         device_name = active_backend.device_name
     finally:
         if owns_backend:
@@ -101,12 +118,28 @@ def run_benchmark(
     raw_csv_path, summary_csv_path = write_csv_reports(records, summary_rows, out_dir)
     plot_path = plot_throughput_vs_batch(summary_rows, out_dir / "throughput_vs_batch.png")
 
+    manifest = build_run_manifest(
+        config,
+        prompts,
+        device_name=device_name,
+        generated_at_utc=started_at_utc,
+    )
+    manifest_path = manifest.write(out_dir / "run_manifest.json")
+
+    outputs_jsonl_path: Path | None = None
+    if save_outputs:
+        outputs_jsonl_path = out_dir / "completions.jsonl"
+        with outputs_jsonl_path.open("w", encoding="utf-8") as handle:
+            for row in completion_rows:
+                handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+
     markdown_text = render_markdown_report(
         config,
         summary_rows,
         device_name=device_name,
         started_at_utc=started_at_utc,
         plot_filename=plot_path.name,
+        prompt_suite_sha256=manifest.prompt_suite_sha256,
     )
     markdown_path = out_dir / "report.md"
     markdown_path.write_text(markdown_text, encoding="utf-8")
@@ -121,4 +154,6 @@ def run_benchmark(
         summary_csv_path=summary_csv_path,
         markdown_path=markdown_path,
         plot_path=plot_path,
+        manifest_path=manifest_path,
+        outputs_jsonl_path=outputs_jsonl_path,
     )

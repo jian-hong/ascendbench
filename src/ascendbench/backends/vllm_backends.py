@@ -135,9 +135,7 @@ class _BaseVllmBackend:
             for out in raw_outputs
         )
         fallback_ttft_ms = (
-            self._measure_prefill_ttft_ms(prompts, seed=seed)
-            if needs_probe
-            else elapsed_s * 1000.0
+            self._measure_prefill_ttft_ms(prompts, seed=seed) if needs_probe else elapsed_s * 1000.0
         )
         fallback_latency_ms = elapsed_s * 1000.0
 

@@ -99,9 +99,7 @@ class BenchmarkConfig:
         raw_backend = data.get("backend")
         if raw_backend not in VALID_BACKENDS:
             allowed = ", ".join(VALID_BACKENDS)
-            raise ConfigError(
-                f"Invalid 'backend' ({raw_backend!r}): must be one of [{allowed}]."
-            )
+            raise ConfigError(f"Invalid 'backend' ({raw_backend!r}): must be one of [{allowed}].")
 
         if "batch" in data and "batch_sizes" in data:
             raise ConfigError("Specify either 'batch' or 'batch_sizes', not both.")
@@ -137,9 +135,7 @@ class BenchmarkConfig:
 
         raw_max_len = data.get("max_model_len")
         max_model_len = (
-            None
-            if raw_max_len is None
-            else _require_int(raw_max_len, "max_model_len", minimum=1)
+            None if raw_max_len is None else _require_int(raw_max_len, "max_model_len", minimum=1)
         )
 
         prompts_file: Path | None = None

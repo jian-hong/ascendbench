@@ -80,8 +80,7 @@ def _summarize_group(df: pd.DataFrame, *, category_label: str) -> SummaryRow:
         return elapsed * share
 
     batch_timings = [
-        _effective_batch_seconds(grp)
-        for _, grp in df.groupby("batch_call_id", sort=False)
+        _effective_batch_seconds(grp) for _, grp in df.groupby("batch_call_id", sort=False)
     ]
     total_elapsed_s = float(sum(batch_timings))
     if total_elapsed_s <= 0.0:
@@ -95,7 +94,11 @@ def _summarize_group(df: pd.DataFrame, *, category_label: str) -> SummaryRow:
     lat_series = df["latency_ms"].astype(float)
 
     mem_valid = df["peak_memory_mb"].dropna()
-    peak_memory_mb = round(float(mem_valid.max()), 2) if not mem_valid.empty else None
+    peak_memory_mb: float | None
+    if mem_valid.empty:
+        peak_memory_mb = None
+    else:
+        peak_memory_mb = round(float(mem_valid.max()), 2)
 
     return SummaryRow(
         model_id=str(first["model_id"]),

@@ -1,0 +1,26 @@
+{
+  "captured_at_utc": "2026-12-10T08:40:28Z",
+  "command": [
+    "/workspace/.venv/bin/python",
+    "-m",
+    "ascendbench",
+    "run",
+    "/workspace/configs/qwen-tiny.yaml",
+    "-o",
+    "/workspace/benchmarks/results/cpu_stub_workdir",
+    "--save-outputs"
+  ],
+  "cwd": "/workspace",
+  "python": "3.12.3",
+  "platform": "Linux-6.18.67+-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "processor": "x86_64",
+  "note": "cpu-stub is a deterministic synthetic backend. Throughput and latency values come from the timing model, not from wall-clock CPU speed. No GPU or NPU was used. Not an official Huawei or vLLM benchmark.",
+  "artifacts": {
+    "summary_csv": "benchmarks/results/cpu_stub_summary.csv",
+    "raw_csv": "benchmarks/results/cpu_stub_raw_samples.csv",
+    "manifest": "benchmarks/results/cpu_stub_run_manifest.json",
+    "stdout": "benchmarks/results/cpu_stub_cli.stdout.txt",
+    "chart": "docs/images/cpu_stub_throughput.png"
+  }
+}

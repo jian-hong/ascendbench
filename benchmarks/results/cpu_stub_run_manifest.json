@@ -1,0 +1,29 @@
+{
+  "backend": "cpu-stub",
+  "batch_sizes": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "categories": [
+    "short",
+    "long",
+    "code",
+    "multilingual"
+  ],
+  "device_name": "offline-synthetic",
+  "generated_at_utc": "2026-12-10T08:40:28Z",
+  "max_tokens": 64,
+  "model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+  "package_version": "0.1.0",
+  "platform": "Linux-6.18.67+-x86_64-with-glibc2.39",
+  "prompt_count": 16,
+  "prompt_suite_sha256": "30a9c6709016fe77403da4831480a1c27b849680c06ca0ffe1097b76bc6c6e7b",
+  "python_version": "3.12.3",
+  "repeat": 2,
+  "schema_version": 1,
+  "seed": 42,
+  "temperature": 0.0,
+  "warmup_iters": 1
+}

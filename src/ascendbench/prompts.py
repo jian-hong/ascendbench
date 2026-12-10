@@ -206,9 +206,7 @@ def get_prompt_suite(
     selected_categories = list(VALID_CATEGORIES if categories is None else categories)
     filtered = [p for p in source if p.category in selected_categories]
     if not filtered:
-        raise ConfigError(
-            f"No prompts matched requested categories {selected_categories}."
-        )
+        raise ConfigError(f"No prompts matched requested categories {selected_categories}.")
     return filtered
 
 
