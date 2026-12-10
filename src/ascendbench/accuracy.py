@@ -115,6 +115,20 @@ def score_pair(left: CompletionRow, right: CompletionRow) -> PairScore:
     )
 
 
+def _index_unique_keys(
+    rows: Sequence[CompletionRow],
+    *,
+    source: str,
+) -> dict[tuple[str, str, int, int], CompletionRow]:
+    """Map completion keys to rows, failing if a dump contains duplicates."""
+    indexed: dict[tuple[str, str, int, int], CompletionRow] = {}
+    for row in rows:
+        if row.key in indexed:
+            raise AccuracyError(f"Duplicate completion key {row.key} in {source}")
+        indexed[row.key] = row
+    return indexed
+
+
 def compare_completions(
     left_rows: Sequence[CompletionRow],
     right_rows: Sequence[CompletionRow],
@@ -123,8 +137,8 @@ def compare_completions(
     right_path: str = "right.jsonl",
 ) -> AccuracyReport:
     """Align rows by (prompt_id, category, iteration, batch_size) and score them."""
-    left_map = {row.key: row for row in left_rows}
-    right_map = {row.key: row for row in right_rows}
+    left_map = _index_unique_keys(left_rows, source=left_path)
+    right_map = _index_unique_keys(right_rows, source=right_path)
     shared = sorted(set(left_map) & set(right_map))
     if not shared:
         raise AccuracyError("No overlapping prompt keys between the two completion dumps.")

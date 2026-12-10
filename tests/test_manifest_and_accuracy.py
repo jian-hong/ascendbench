@@ -155,3 +155,5 @@ def test_completion_row_key_and_empty_compare() -> None:
                 )
             ],
         )
+    with pytest.raises(AccuracyError, match="Duplicate completion key"):
+        compare_completions([row, row], [row])

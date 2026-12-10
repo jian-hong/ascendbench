@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SUMMARY = REPO_ROOT / "benchmarks" / "results" / "cpu_stub_summary.csv"
@@ -27,6 +28,21 @@ def test_readme_quickstart_fence_exists() -> None:
     commands = _extract_quickstart_commands()
     assert any("pip install -e ." in cmd or "pip install -e '.[dev]'" in cmd for cmd in commands)
     assert any("ascendbench run configs/qwen-tiny.yaml" in cmd for cmd in commands)
+
+    import importlib.util
+
+    script = REPO_ROOT / "scripts" / "smoke_readme_quickstart.py"
+    spec = importlib.util.spec_from_file_location("smoke_readme_quickstart_meta", script)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert mod.command_to_argv("ascendbench run configs/qwen-tiny.yaml") == [
+        "ascendbench",
+        "run",
+        "configs/qwen-tiny.yaml",
+    ]
+    with pytest.raises(SystemExit, match="metacharacters"):
+        mod.command_to_argv("ascendbench run configs/qwen-tiny.yaml; true")
 
 
 def test_readme_benchmark_table_matches_committed_csv() -> None:

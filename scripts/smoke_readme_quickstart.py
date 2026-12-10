@@ -8,6 +8,7 @@ already runs inside a clone of the repository with Python available.
 from __future__ import annotations
 
 import os
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -43,6 +44,25 @@ def extract_quickstart_commands(readme_text: str) -> list[str]:
     return commands
 
 
+_SHELL_META = (";", "|", "&", "`", "$(", "\n", ">", "<")
+_ALLOWED_BINARIES = {"python3", "python", "pip", "ascendbench"}
+
+
+def command_to_argv(line: str) -> list[str]:
+    """Parse a README command into argv without invoking a shell."""
+    if any(token in line for token in _SHELL_META):
+        raise SystemExit(f"Quickstart command uses shell metacharacters: {line}")
+    argv = shlex.split(line, posix=True)
+    if not argv:
+        raise SystemExit(f"Quickstart command parsed to an empty argv: {line}")
+    if argv[0] not in _ALLOWED_BINARIES:
+        raise SystemExit(
+            f"Quickstart command binary {argv[0]!r} is not in the allowlist "
+            f"{sorted(_ALLOWED_BINARIES)}."
+        )
+    return argv
+
+
 def main() -> int:
     commands = extract_quickstart_commands(README.read_text(encoding="utf-8"))
     print("README quickstart commands:")
@@ -52,7 +72,13 @@ def main() -> int:
     env["PYTHONUNBUFFERED"] = "1"
     for cmd in commands:
         print(f"\n-- running: {cmd}")
-        completed = subprocess.run(cmd, shell=True, cwd=REPO_ROOT, env=env, check=False)
+        completed = subprocess.run(
+            command_to_argv(cmd),
+            cwd=REPO_ROOT,
+            env=env,
+            check=False,
+            shell=False,
+        )
         if completed.returncode != 0:
             print(
                 f"Quickstart command failed with exit {completed.returncode}: {cmd}",

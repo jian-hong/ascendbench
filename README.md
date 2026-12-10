@@ -89,7 +89,7 @@ CUDA_VISIBLE_DEVICES=0 ascendbench run configs/qwen-tiny-cuda.yaml -o outputs/cu
 ASCEND_RT_VISIBLE_DEVICES=0 ascendbench run configs/qwen-tiny-ascend.yaml -o outputs/ascend-run
 ```
 
-Test inventory (from `python scripts/capture_test_inventory.py`): 48 pytest tests, 87.15% coverage. CI fails below 80% coverage.
+Test inventory (from `python scripts/capture_test_inventory.py`): 48 pytest tests, 87.25% coverage. CI fails below 80% coverage.
 
 ## Comparison
 
