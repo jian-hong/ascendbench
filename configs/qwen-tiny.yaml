@@ -1,0 +1,16 @@
+# Offline-ready default config using cpu-stub so CI and laptops run without a GPU/NPU.
+# Override on real hardware with: ascendbench run configs/qwen-tiny.yaml --backend cuda-vllm
+model_id: Qwen/Qwen2.5-0.5B-Instruct
+backend: cpu-stub
+batch: [1, 2, 4, 8]
+max_tokens: 64
+categories:
+  - short
+  - long
+  - code
+  - multilingual
+warmup_iters: 1
+repeat: 2
+temperature: 0.0
+seed: 42
+output_dir: outputs/qwen-tiny
