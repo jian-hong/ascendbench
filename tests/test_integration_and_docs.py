@@ -100,3 +100,26 @@ def test_docs_and_configs_contain_no_em_dashes() -> None:
         assert "\u2014" not in text, f"Found forbidden em dash in {path}"
         assert "\u2013" not in text, f"Found forbidden en dash in {path}"
     assert checked >= 4
+
+
+def test_roadmap_backlog_script_has_all_15_enhancement_items() -> None:
+    import importlib.util
+
+    script_path = REPO_ROOT / "scripts" / "sync_roadmap_issues.py"
+    spec = importlib.util.spec_from_file_location("sync_roadmap_issues", script_path)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    import sys
+
+    sys.modules["sync_roadmap_issues"] = mod
+    spec.loader.exec_module(mod)
+
+    issues = mod.BACKLOG_ISSUES
+    assert len(issues) == 15
+    titles = {i.title for i in issues}
+    assert len(titles) == 15
+    for item in issues:
+        assert item.labels == ("enhancement",)
+        assert "\u2014" not in item.title and "\u2014" not in item.body
+    assert mod.main(["--dry-run"]) == 0
+

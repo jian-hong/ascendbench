@@ -1,0 +1,32 @@
+name: Sync Roadmap Issues
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "ROADMAP.md"
+      - "scripts/sync_roadmap_issues.py"
+      - ".github/workflows/roadmap-issues.yml"
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  sync-backlog:
+    name: Sync Backlog Issues
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Sync missing enhancement issues from backlog
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python scripts/sync_roadmap_issues.py
