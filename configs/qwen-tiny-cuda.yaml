@@ -1,0 +1,19 @@
+# NVIDIA CUDA vLLM config (tested on free-tier Colab T4 16GB and local GPUs)
+model_id: Qwen/Qwen2.5-0.5B-Instruct
+backend: cuda-vllm
+batch: [1, 2, 4, 8]
+max_tokens: 64
+dtype: float16
+tensor_parallel_size: 1
+gpu_memory_utilization: 0.85
+max_model_len: 2048
+categories:
+  - short
+  - long
+  - code
+  - multilingual
+warmup_iters: 1
+repeat: 2
+temperature: 0.0
+seed: 42
+output_dir: outputs/qwen-tiny-cuda

@@ -1,0 +1,98 @@
+[build-system]
+requires = ["setuptools>=77.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ascendbench"
+version = "0.1.0"
+description = "Public-info LLM inference benchmark kit comparing vLLM on CUDA and Ascend (vLLM-Ascend) with unified prompts and metrics."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+  { name = "Jian Hong (Gerald) Oo", email = "112492415+jian-hong@users.noreply.github.com" },
+]
+maintainers = [
+  { name = "Jian Hong (Gerald) Oo", email = "112492415+jian-hong@users.noreply.github.com" },
+]
+keywords = ["llm", "benchmark", "vllm", "vllm-ascend", "cuda", "ascend", "npu", "inference"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Typing :: Typed",
+]
+dependencies = [
+  "PyYAML>=6.0",
+  "pandas>=2.1",
+  "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+torch = ["torch>=2.1"]
+cuda = ["torch>=2.1", "vllm>=0.5"]
+ascend = ["torch>=2.1", "vllm>=0.5"]
+dev = [
+  "pytest>=8.0",
+  "pytest-cov>=5.0",
+  "ruff>=0.6",
+  "mypy>=1.8",
+  "pandas-stubs>=2.1",
+  "types-PyYAML>=6.0",
+  "build>=1.2",
+]
+
+[project.scripts]
+ascendbench = "ascendbench.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/jian-hong/ascendbench"
+Repository = "https://github.com/jian-hong/ascendbench"
+Issues = "https://github.com/jian-hong/ascendbench/issues"
+Changelog = "https://github.com/jian-hong/ascendbench/blob/main/CHANGELOG.md"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ascendbench = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.coverage.run]
+source = ["ascendbench"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+skip_empty = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["src/ascendbench"]
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_return_any = false
+disallow_untyped_defs = true
+check_untyped_defs = true
+no_implicit_optional = true
+pretty = true

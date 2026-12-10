@@ -1,0 +1,22 @@
+{
+  "captured_at_utc": "2026-12-10T09:35:20Z",
+  "command_collect": [
+    "/workspace/.venv/bin/python",
+    "-m",
+    "pytest",
+    "--collect-only"
+  ],
+  "command_coverage": [
+    "/workspace/.venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "--cov=ascendbench",
+    "--cov-report=json:benchmarks/results/coverage.json",
+    "--cov-fail-under=80"
+  ],
+  "collected_tests": 48,
+  "coverage_percent": 87.25,
+  "collect_stdout_tail": "tests/test_readme_numbers.py::test_readme_benchmark_table_matches_committed_csv\ntests/test_readme_numbers.py::test_readme_prompt_count_matches_builtin_suite\ntests/test_readme_numbers.py::test_readme_test_count_and_coverage_match_inventory\n\n48 tests collected in 0.48s",
+  "pytest_stdout_tail": "................................................                         [100%]\n================================ tests coverage ================================\n_______________ coverage: platform linux, python 3.12.3-final-0 ________________\n\nCoverage JSON written to file /workspace/benchmarks/results/coverage.json\nRequired test coverage of 80% reached. Total coverage: 87.25%"
+}

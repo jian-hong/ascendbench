@@ -1,0 +1,52 @@
+name: Bug report
+description: Report a crash, incorrect metric, or hardware-specific failure
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not paste secrets, API keys, private hostnames, customer prompts, or vendor-internal numbers.
+        Public configs and public model IDs only.
+  - type: dropdown
+    id: backend
+    attributes:
+      label: Backend
+      options:
+        - cpu-stub
+        - cuda-vllm
+        - ascend-vllm
+        - other / unsure
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Environment
+      description: OS, Python, PyTorch, vLLM / vllm-ascend, CUDA driver or CANN version, accelerator SKU.
+      placeholder: |
+        OS:
+        Python:
+        PyTorch:
+        vLLM:
+        Accelerator:
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Config YAML (redacted)
+      description: Paste the public runner YAML. Strip any local paths that are not public.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior (logs)
+    validations:
+      required: true

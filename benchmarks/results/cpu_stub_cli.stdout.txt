@@ -1,0 +1,16 @@
+Model:   Qwen/Qwen2.5-0.5B-Instruct
+Backend: cpu-stub (offline-synthetic)
+--------------------------------------------------------------------------
+Batch       Tok/s    TTFT p50     Lat p50     Lat p95     Peak MB
+--------------------------------------------------------------------------
+    1       54.70      21.48ms    1169.97ms    1192.58ms         N/A
+    2       89.56      27.67ms    1408.37ms    1456.15ms         N/A
+    4      135.40      40.15ms    1855.41ms    1923.03ms         N/A
+    8      180.51      64.47ms    2753.62ms    2910.66ms         N/A
+--------------------------------------------------------------------------
+Markdown report: /workspace/benchmarks/results/cpu_stub_workdir/report.md
+Summary CSV:     /workspace/benchmarks/results/cpu_stub_workdir/summary.csv
+Raw samples CSV: /workspace/benchmarks/results/cpu_stub_workdir/raw_samples.csv
+Throughput plot: /workspace/benchmarks/results/cpu_stub_workdir/throughput_vs_batch.png
+Run manifest:    /workspace/benchmarks/results/cpu_stub_workdir/run_manifest.json
+Completions:     /workspace/benchmarks/results/cpu_stub_workdir/completions.jsonl

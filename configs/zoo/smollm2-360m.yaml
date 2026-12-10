@@ -1,0 +1,16 @@
+# Public Hugging Face model: HuggingFaceTB/SmolLM2-360M-Instruct
+model_id: HuggingFaceTB/SmolLM2-360M-Instruct
+backend: cpu-stub
+batch: [1, 2, 4]
+max_tokens: 64
+dtype: float16
+categories:
+  - short
+  - long
+  - code
+  - multilingual
+warmup_iters: 1
+repeat: 2
+temperature: 0.0
+seed: 42
+output_dir: outputs/zoo-smollm2-360m

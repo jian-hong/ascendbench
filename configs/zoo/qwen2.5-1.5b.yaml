@@ -1,0 +1,17 @@
+# Public Hugging Face model: Qwen/Qwen2.5-1.5B-Instruct
+# Offline default is cpu-stub. Swap backend to cuda-vllm or ascend-vllm on real hardware.
+model_id: Qwen/Qwen2.5-1.5B-Instruct
+backend: cpu-stub
+batch: [1, 2, 4]
+max_tokens: 64
+dtype: float16
+categories:
+  - short
+  - long
+  - code
+  - multilingual
+warmup_iters: 1
+repeat: 2
+temperature: 0.0
+seed: 42
+output_dir: outputs/zoo-qwen2.5-1.5b

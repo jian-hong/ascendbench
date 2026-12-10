@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: vLLM-Ascend public docs
+    url: https://github.com/vllm-project/vllm-ascend
+    about: CANN / torch-npu / vllm-ascend install questions belong in upstream docs first.
